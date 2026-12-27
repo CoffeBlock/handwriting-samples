@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IUDEfztZ1KJoKBHLWvchTUhFV8lEINLG6I1oiuIHxJs='; style-src 'sha256-znSuxWegsjQl68EcQbAZeFg2B+8smNtxbrzoztpRy7U='; connect-src https://submit.coffeblock.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Handwriting samples</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236155F5'/%3E%3Cpath d='M7 17l3-1 3 7 4-14h9' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --brand: #6155F5; --brand-text: #5B4EF0; --page: #FDFCF8; --ink: #1F2E4A; --dots: rgb(31 46 74 / .16);
+  --panel: #FFF; --soft: #6A6A70; --line: rgb(0 0 0 / .1); --edge: rgb(0 0 0 / .07); --off: rgb(106 106 112 / .18);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #7468FF; --brand-text: #A39BFF; --page: #1A1A1B; --ink: #ECECF0; --dots: rgb(255 255 255 / .19);
+    --panel: #29292B; --soft: #A5A5AC; --line: rgb(255 255 255 / .13); --edge: rgb(255 255 255 / .11);
+    --off: rgb(165 165 172 / .18);
+  }
+}
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  background: var(--page); color: var(--ink); overscroll-behavior: none;
+  font: 1.0625rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1 { font-size: 1.75rem; line-height: 1.2; color: var(--brand-text); }
+.soft { color: var(--soft); }
+.small { font-size: .9375rem; }
+.surface { background: var(--panel); border: 1px solid var(--edge); border-radius: 22px; box-shadow: 0 3px 16px rgb(0 0 0 / .09); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:active:not(:disabled) { opacity: .7; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.fill { min-height: 44px; min-width: 104px; padding: 0 26px; border-radius: 22px; background: var(--brand); color: #FFF; font-weight: 600; }
+.fill:disabled { background: var(--off); color: var(--soft); }
+.pill { height: 44px; padding: 0 18px; border-radius: 22px; font-size: 1rem; font-weight: 500; white-space: nowrap; }
+.pill:disabled { opacity: .36; }
+.pair { display: flex; align-items: center; }
+.pair > * + * { position: relative; }
+.pair > * + *::before { content: ""; position: absolute; left: 0; top: 11px; height: 22px; width: 1px; background: var(--line); }
+
+/* Before writing */
+.intro { max-width: 628px; margin: auto; padding: max(28px, env(safe-area-inset-top)) 24px 12px; display: grid; gap: 24px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.facts { display: grid; gap: 16px; }
+.fact { display: grid; grid-template-columns: 30px 1fr; gap: 14px; }
+.fact svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: var(--brand); fill: none; stroke: #FFF; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fact b { font-weight: 600; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; }
+.row + .row { border-top: 1px solid var(--line); }
+.amount { flex-wrap: wrap; padding: 12px 16px; gap: 4px 16px; }
+select { font: inherit; font-weight: 500; color: var(--brand-text); background: var(--panel); border: 0; min-height: 40px; max-width: 100%; }
+input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 51px; height: 31px; border-radius: 16px; background: var(--off); position: relative; cursor: pointer; transition: background .15s; }
+input[type=checkbox]::after { content: ""; position: absolute; inset: 2px auto 2px 2px; width: 27px; border-radius: 50%; background: #FFF; box-shadow: 0 1px 4px rgb(0 0 0 / .25); transition: transform .15s; }
+input[type=checkbox]:checked { background: var(--brand); }
+input[type=checkbox]:checked::after { transform: translateX(20px); }
+.go { background: var(--page); padding: 14px 24px max(14px, env(safe-area-inset-bottom)); text-align: center; }
+.note { padding: 14px 16px; }
+
+/* Writing */
+.writing { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; padding-bottom: env(safe-area-inset-bottom); }
+.bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: max(9px, env(safe-area-inset-top)) 24px 9px; }
+.bar > :last-child { justify-self: end; }
+.back { width: 44px; height: 44px; display: grid; place-items: center; }
+.back:disabled svg { opacity: .36; }
+.count { height: 44px; line-height: 42px; padding: 0 16px; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.work { flex: 1; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 8px 24px; }
+.ask { text-align: center; }
+.symbol { font-size: 60px; line-height: 72px; font-weight: 500; }
+.math { display: block; height: 84px; width: min(680px, 100vw - 48px); overflow: visible; }
+.math text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 500; white-space: pre; }
+.math path { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.name { font-size: 22px; font-weight: 600; line-height: 1.25; }
+.pad { position: relative; width: min(374px, 100vw - 48px); height: 300px; height: clamp(200px, 100dvh - 330px, 374px); border-radius: 26px; overflow: hidden; touch-action: none; cursor: crosshair; }
+.pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wide .pad, .wide .keys { width: min(680px, 100vw - 48px); }
+.keys { display: flex; justify-content: space-between; width: min(374px, 100vw - 48px); }
+/* A phone on its side: the prompt goes beside the pad. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .work { grid-template: "ask pad" auto "keys pad" auto / 200px 1fr; gap: 14px 24px; padding: 0 24px 8px; }
+  .ask { grid-area: ask; } .keys { grid-area: keys; width: 200px !important; } .keys .pill { padding: 0 12px; } .keys .fill { min-width: 0; padding: 0 16px; }
+  .pad { grid-area: pad; height: calc(100dvh - 76px); }
+  .wide .pad { width: 100%; }
+  .keys { align-items: center; }
+  .math { width: 200px; height: 64px; } .hint { display: none; }
+}
+
+/* Afterwards */
+.end { min-height: 100vh; min-height: 100dvh; max-width: 488px; margin: auto; padding: 24px; display: grid; align-content: center; justify-items: center; gap: 24px; text-align: center; }
+.tick { width: 60px; height: 60px; padding: 17px; border-radius: 50%; background: var(--brand); fill: none; stroke: #FFF; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.card { padding: 20px 24px; width: 100%; display: grid; gap: 6px; }
+.code { font: 600 30px/1.2 ui-monospace, Menlo, Consolas, monospace; user-select: all; -webkit-user-select: all; }
+.stack { display: grid; gap: 14px; justify-items: center; }
+dialog { margin: auto; border: 0; max-width: 340px; width: calc(100% - 48px); padding: 20px; color: inherit; border-radius: 22px; background: var(--panel); }
+dialog::backdrop { background: rgb(0 0 0 / .35); }
+dialog form { display: grid; gap: 6px; text-align: center; }
+dialog p { margin-bottom: 8px; }
+dialog .pill { width: 100%; background: var(--off); }
+.bad { color: #D70015; }
+@media (prefers-color-scheme: dark) { .bad { color: #FF6961; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.intro, .end { grid-template-columns: minmax(0,1fr); overflow-wrap: anywhere; }
+.keys, .top { align-self: center; flex-wrap: wrap; gap: 6px; }
+.pill { min-height: 44px; height: auto; white-space: normal; }
+.pad { max-width: 100%; }
+@media(max-width: 400px) { .pill { padding: 0 12px; } .intro { padding-inline: 16px; } }
+#summary { padding: 0 16px 14px; }
+</style>
+</head>
+<body>
+<main></main>
+<dialog><form method="dialog"></form></dialog>
+<noscript>This page needs JavaScript to record writing.</noscript>
+<script>
+'use strict';
+const DATA = {"advanced":[["0","zero"],["1","one"],["2","two"],["3","three"],["4","four"],["5","five"],["6","six"],["7","seven"],["8","eight"],["9","nine"],["α","Greek alpha"],["β","Greek beta"],["γ","Greek gamma"],["δ","Greek delta"],["ε","Greek epsilon"],["ζ","Greek zeta"],["η","Greek eta"],["θ","Greek theta"],["κ","Greek kappa"],["λ","Greek lambda"],["μ","Greek mu, or micro"],["ν","Greek nu"],["ξ","Greek xi"],["π","pi"],["ρ","Greek rho"],["σ","Greek sigma"],["τ","Greek tau"],["φ","Greek phi"],["χ","Greek chi"],["ψ","Greek psi"],["ω","Greek omega"],["Γ","capital gamma"],["Δ","capital delta"],["Θ","capital theta"],["Λ","capital lambda"],["Φ","capital phi"],["Ψ","capital psi"],["Ω","capital omega, or ohms"],["a","small letter a"],["b","small letter b"],["c","small letter c"],["d","small letter d"],["e","small letter e"],["f","small letter f"],["g","small letter g"],["h","small letter h"],["i","small letter i"],["j","small letter j"],["k","small letter k"],["l","small letter l"],["m","small letter m"],["n","small letter n"],["o","small letter o"],["p","small letter p"],["q","small letter q"],["r","small letter r"],["s","small letter s"],["t","small letter t"],["u","small letter u"],["v","small letter v"],["w","small letter w"],["x","small letter x"],["y","small letter y"],["z","small letter z"],["A","capital letter A"],["B","capital letter B"],["C","capital letter C"],["D","capital letter D"],["E","capital letter E"],["F","capital letter F"],["G","capital letter G"],["H","capital letter H"],["I","capital letter I"],["J","capital letter J"],["K","capital letter K"],["L","capital letter L"],["M","capital letter M"],["N","capital letter N"],["O","capital letter O"],["P","capital letter P"],["Q","capital letter Q"],["R","capital letter R"],["S","capital letter S"],["T","capital letter T"],["U","capital letter U"],["V","capital letter V"],["W","capital letter W"],["X","capital letter X"],["Y","capital letter Y"],["Z","capital letter Z"],["+","plus"],["-","minus"],["×","times sign"],["÷","division sign"],["/","slash, for dividing"],["=","equals"],["±","plus or minus"],["∓","minus or plus"],["·","multiplication dot, at mid height"],[".","decimal point"],[",","comma"],[":","colon"],["%","percent"],["!","factorial, an exclamation mark"],["°","degree sign"],["′","prime mark, as in f prime"],["^","caret, for a power"],["*","asterisk"],["\u003c","less than"],[">","greater than"],["≤","less than or equal"],["≥","greater than or equal"],["≠","not equal"],["≈","about equal"],["~","tilde"],["≡","identical to"],["∝","proportional to"],["(","opening bracket"],[")","closing bracket"],["[","opening square bracket"],["]","closing square bracket"],["{","opening curly bracket"],["}","closing curly bracket"],["|","absolute value bar"],["√","square root sign"],["∑","sum"],["∏","product"],["∫","integral"],["∮","closed integral"],["∂","partial derivative"],["∇","nabla, or gradient"],["∞","infinity"],["→","right arrow"],["←","left arrow"],["↔","double arrow"],["⇒","implies"],["∴","therefore"],["∵","because"],["∈","is in the set"],["∪","union"],["∩","intersection"],["∠","angle"],["⊥","perpendicular"],["∥","parallel"],["⌀","diameter"],["sin","sine"],["cos","cosine"],["tan","tangent"],["sec","secant"],["csc","cosecant"],["cot","cotangent"],["arcsin","inverse sine"],["arccos","inverse cosine"],["arctan","inverse tangent"],["sinh","hyperbolic sine"],["cosh","hyperbolic cosine"],["tanh","hyperbolic tangent"],["ln","natural logarithm, L N"],["log","logarithm"],["lim","limit"],["exp","exponential"],["max","maximum"],["min","minimum"],["f(x)","f of x"],["f′(x)","f prime of x"],["f′(c)","f prime of c"],["f′′(x)","f double prime of x"],["y′","y prime"],["y′′","y double prime"],["\\frac{dy}{dx}","dy over dx"],["\\frac{dy}{dt}","dy over dt"],["\\frac{dθ}{dt}","d theta over dt"],["dy/dx","dy over dx, on one line"],["\\frac{d}{dx}","d over dx"],["\\frac{d}{dx}(x^{2})","derivative of x squared"],["\\frac{d^{2}y}{dx^{2}}","second derivative of y"],["\\frac{∂f}{∂x}","partial derivative of f"],["\\frac{Δy}{Δx}","delta y over delta x"],["\\dot{x}","x with a dot, its rate of change"],["lim_{x→0}","limit as x goes to zero"],["lim_{x→∞}","limit as x goes to infinity"],["lim_{x→0^{+}}","limit as x goes to zero from above"],["lim_{x→2^{-}}","limit as x goes to two from below"],["lim_{x→0}\\frac{sin x}{x}","limit of sine x over x"],["lim_{h→0}\\frac{f(x+h)-f(x)}{h}","the definition of a derivative"],["∫x^{2}dx","integral of x squared"],["∫_{0}^{1}f(x)dx","integral from zero to one"],["∫_{a}^{b}\\frac{1}{x}dx","integral from a to b of one over x"],["∑_{n=1}^{∞}\\frac{1}{n^{2}}","sum from one to infinity"],["|x|","absolute value of x"],["|-5|","absolute value of minus five"],["|cos c|","absolute value of cosine c"],["|sin b-sin a|","absolute value of sine b minus sine a"],["|x-3|\u003c2","absolute value of x minus three, less than two"],["|f(x)-L|\u003cε","absolute value of f of x minus L, less than epsilon"],["ln x","natural logarithm of x"],["ln(x+1)","natural logarithm of x plus one"],["ln|x|","natural logarithm of the absolute value of x"],["log x","logarithm of x"],["log(100)","logarithm of one hundred"],["log_{2}8","logarithm of eight, base two"],["log_{10}x","logarithm of x, base ten"],["sin x","sine of x"],["sin(x)","sine of x, with brackets"],["cos θ","cosine of theta"],["tan 45°","tangent of 45 degrees"],["sin 2θ","sine of two theta"],["cos(ωt+φ)","cosine of omega t plus phi"],["sin^{2}θ","sine squared of theta"],["sin^{-1}x","inverse sine of x"],["tan^{-1}(\\frac{y}{x})","inverse tangent of y over x"],["sin^{2}θ+cos^{2}θ=1","sine squared plus cosine squared"],["\\frac{sin θ}{cos θ}","sine over cosine"],["cos \\frac{π}{3}","cosine of pi over three"],["x^{2}","x squared"],["x^{3}","x cubed"],["x^{n}","x to the n"],["x^{-1}","x to the minus one"],["2^{10}","two to the ten"],["10^{-3}","ten to the minus three"],["6.02×10^{23}","scientific notation"],["1.6×10^{-19}","scientific notation, negative power"],["x^{1/2}","x to the one half, with a slash"],["x^{\\frac{1}{2}}","x to the one half, stacked"],["8^{\\frac{2}{3}}","eight to the two thirds"],["x^{-\\frac{1}{2}}","x to the minus one half"],["50(1/2)^{t/28}","half-life, with slashes"],["50(\\frac{1}{2})^{\\frac{t}{28}}","half-life, with stacked fractions"],["e^{x}","e to the x"],["e^{-t/τ}","e to the minus t over tau"],["x^{y^{2}}","x to the y squared"],["(x+1)^{2}","x plus one, all squared"],["x_{1}","x sub one"],["v_{0}","v sub zero"],["a_{n}","a sub n"],["a_{n+1}","a sub n plus one"],["T_{max}","T sub max"],["R_{eq}","R sub eq"],["x_{1}^{2}","x sub one, squared"],["H_{2}O","water"],["\\frac{1}{2}","one half"],["3/4","three quarters, with a slash"],["2\\frac{3}{4}","two and three quarters"],["\\frac{x+1}{x-1}","x plus one over x minus one"],["\\frac{1}{1+\\frac{1}{x}}","a fraction inside a fraction"],["\\frac{\\frac{a}{b}}{\\frac{c}{d}}","a fraction over a fraction"],["\\frac{1}{\\sqrt{2}}","one over root two"],["\\sqrt{2}","square root of two"],["\\sqrt{x+1}","square root of x plus one"],["\\sqrt[3]{8}","cube root of eight, with a small three"],["\\sqrt[3]{x}","cube root of x, with a small three"],["3\\sqrt{x}","three times the square root of x"],["2\\sqrt[3]{5}","two times the cube root of five"],["\\sqrt[4]{16}","fourth root of sixteen"],["\\sqrt[n]{x}","nth root of x"],["\\sqrt{\\frac{a}{b}}","square root of a over b"],["\\sqrt{x+\\sqrt{y}}","a root inside a root"],["\\sqrt[3]{\\frac{x+1}{2}}","cube root of a fraction"],["\\frac{\\sqrt{x+1}}{\\sqrt[3]{x}}","a root over a cube root"],["x=\\frac{-b±\\sqrt{b^{2}-4ac}}{2a}","the quadratic formula"],["5.03°C","degrees Celsius"],["-40°C","minus forty degrees Celsius"],["77°F","degrees Fahrenheit"],["298 K","kelvin"],["30°","thirty degrees"],["9.81 m/s^{2}","metres per second squared"],["3.5 MPa","megapascals"],["12 kN","kilonewtons"],["15 N·m","newton metres"],["47 kΩ","kilo-ohms"],["10 μF","microfarads"],["120 V","volts"],["60 Hz","hertz"],["2.4 GHz","gigahertz"],["1.2 kg/m^{3}","kilograms per cubic metre"],["\\frac{kg}{m^{3}}","kilograms per cubic metre, stacked"],["250 mL","millilitres"],["0.2 mol/L","moles per litre"],["5 kWh","kilowatt hours"],["1500 rpm","turns per minute"],["30 psi","pounds per square inch"],["5′ 6″","five feet, six inches"],["0.05","a small decimal"],["-3.2","a negative decimal"],["1,000","one thousand, with a comma"],["3.1416","a longer decimal"],["50%","fifty percent"],["5!","five factorial"],["\\bar{x}","x with a bar, the mean"],["\\hat{y}","y with a hat"],["\\vec{F}","F with an arrow, a vector"],["2x+3=7","an equation"],["y=mx+b","a line"],["F=ma","force"],["E=mc^{2}","energy"],["x≥0","x is at least zero"],["x≠0","x is not zero"],["x∈[0,1)","x is in an interval"],["{1,2,3}","a set"],["(3,-4)","a point"],["∠ABC","angle A B C"],["A∪B","A union B"],["⌀12 mm","diameter of twelve millimetres"]],"confused":[["/","slash, for dividing"],["1","one"],["z","small letter z"],["2","two"],["9","nine"],["g","small letter g"],["√","square root sign"]],"rare":[["+","plus"],["×","times sign"],["÷","division sign"],["=","equals"],["\u003c","less than"],[">","greater than"],["{","opening curly bracket"],["}","closing curly bracket"],["|","absolute value bar"],["^","caret, for a power"],["±","plus or minus"],["≤","less than or equal"],["≥","greater than or equal"],["≠","not equal"],["≈","about equal"],["→","right arrow"],["∞","infinity"],["∑","sum"],["∏","product"],["∫","integral"],["∂","partial derivative"]],"rows":[["40/4=","forty over four, with a slash"],["71/3=","seventy-one over three, with a slash"],["11/7=","eleven over seven, with a slash"],["3/4+1/4=","three quarters plus one quarter, with slashes"],["z/2=","z over two, with a slash"],["z+48=","z plus forty-eight"],["2z+7=","two z plus seven"],["z^{2}=","z squared"],["17÷9=","seventeen divided by nine"],["14÷5=","fourteen divided by five"],["2.6×16=","two point six times sixteen"],["7.0×66=","seven point zero times sixty-six"],["π×58=","pi times fifty-eight"],["36+53=","thirty-six plus fifty-three"],["76+96=","seventy-six plus ninety-six"],["99-19=","ninety-nine minus nineteen"],["\\sqrt{62}=","square root of sixty-two"],["\\frac{1}{2}=","one half, stacked"],["\\frac{17}{54}=","seventeen over fifty-four, stacked"],["2^{10}=","two to the ten, equals"]],"schema":1,"starter":[["1","one"],["3","three"],["4","four"],["5","five"],["7","seven"],["8","eight"],["9","nine"],["/","slash, for dividing"],["+","plus"],["×","times sign"],["÷","division sign"],["=","equals"],["√","square root sign"],["π","pi"],["(","opening bracket"],["x","letter x"],["y","letter y"],["z","letter z"],["f","letter f"],["g","letter g"]],"statements":["My samples can be used to train and test software that reads handwriting.","That software and my samples can be used commercially, including in products that are sold."]};
+
+if (window.top !== window.self) throw Error('Open this page directly');
+const [preset, invite = ''] = location.hash.slice(1).split('/');
+const invited = /^[a-f0-9]{64}$/.test(invite);
+const main = document.querySelector('main');
+const dialog = document.querySelector('dialog');
+const names = new Map([...DATA.advanced, ...DATA.rows, ...DATA.starter]);
+const labels = items => items.map(([label]) => label);
+const isExpression = label => label.length > 1;
+
+// MARK: Rounds. The same ones as the app, and #misread or #mixed-50 in the link picks one.
+
+const all = DATA.advanced.length;
+const rounds = {
+  basic: [DATA.starter.length, 'symbols', 2],
+  misread: [3 * DATA.confused.length + DATA.rare.length + DATA.rows.length, 'symbols and calculations', 6],
+  'mixed-25': [25, 'symbols, words and expressions', 4],
+  'mixed-50': [50, 'symbols, words and expressions', 8],
+  'mixed-100': [100, 'symbols, words and expressions', 15],
+  'mixed-all': [all, 'symbols, words and expressions', 45],
+};
+function shuffled(list) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+function pick(round) {
+  const [confused, rare, rows] = [DATA.confused, DATA.rare, DATA.rows].map(labels);
+  if (round === 'basic') return shuffled(labels(DATA.starter));
+  if (round === 'misread')
+    return [...shuffled([...confused, ...rare]), ...shuffled(confused), ...shuffled(confused), ...shuffled(rows)];
+  // What this browser asked for least comes first, so a second round brings new items.
+  const asked = new Map();
+  for (const label of [...[...samples.values()].map(s => s.label), ...state.sessions.flatMap(s => s.skipped)])
+    asked.set(label, (asked.get(label) ?? 0) + 1);
+  const chosen = shuffled(shuffled(labels(DATA.advanced))
+    .sort((a, b) => (asked.get(a) ?? 0) - (asked.get(b) ?? 0)).slice(0, rounds[round][0]));
+  return [...chosen.filter(l => !isExpression(l)), ...chosen.filter(isExpression)];
+}
+
+// MARK: Saving. Save before attempting delivery.
+
+let db = null;
+/// sessions: as in the export, without samples. sitting: { session, round, queue, done }, where
+/// done has the saved sample's id for each item so far, or null for a skipped one.
+let state = { version: 0, revision: 0, sessions: [], sitting: null, sent: false };
+const samples = new Map();
+
+function finished(tx) {
+  return new Promise((ok, fail) => {
+    tx.oncomplete = ok;
+    tx.onabort = tx.onerror = () => fail(tx.error ?? new Error('The browser stopped saving.'));
+  });
+}
+async function load() {
+  db = await new Promise((ok, fail) => {
+    const open = indexedDB.open('writing-rounds-v1', 1);
+    open.onupgradeneeded = () => {
+      open.result.createObjectStore('samples', { keyPath: 'id' });
+      open.result.createObjectStore('state');
+    };
+    open.onsuccess = () => ok(open.result);
+    open.onerror = () => fail(open.error);
+  });
+  const tx = db.transaction(['samples', 'state']);
+  const saved = tx.objectStore('state').get('state'), ink = tx.objectStore('samples').getAll();
+  await finished(tx);
+  if (saved.result) state = saved.result;
+  for (const sample of ink.result) samples.set(sample.id, sample);
+}
+/// Changes nothing on screen or in memory unless the browser saved it.
+async function commit(change, put = [], drop = []) {
+  const version = state.version;
+  const next = { ...state, ...change, version: version + 1 };
+  if (db) {
+    const tx = db.transaction(['samples', 'state'], 'readwrite');
+    const store = tx.objectStore('state'), ink = tx.objectStore('samples');
+    let stale = false;
+    const current = store.get('state');
+    current.onsuccess = () => {
+      stale = (current.result?.version ?? 0) !== version;
+      if (stale) return tx.abort();  // Another tab went further. Its samples must survive.
+      put.forEach(s => ink.put(s));
+      drop.forEach(id => ink.delete(id));
+      store.put(next, 'state');
+    };
+    try {
+      await finished(tx);
+    } catch (error) {
+      if (stale) { location.reload(); return new Promise(() => {}); }
+      throw error;
+    }
+  }
+  put.forEach(s => samples.set(s.id, s));
+  drop.forEach(id => samples.delete(id));
+  state = next;
+}
+let busy = false;
+async function attempt(work) {
+  if (busy) return;
+  busy = true;
+  try {
+    await work();
+    render();
+  } catch (error) {
+    ask('This could not be saved. Your browser may be out of space or in private mode. Try again.', [['OK']]);
+    console.error(error);
+  } finally {
+    busy = false;
+  }
+}
+
+// MARK: Small helpers
+
+const random = n => crypto.getRandomValues(new Uint32Array(n));
+function uuid() {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = b[6] & 15 | 64;
+  b[8] = b[8] & 63 | 128;
+  return [...b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()
+    .replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+}
+function newWriter() {
+  const code = [...random(8)].map(v => '23456789ABCDEFGHJKMNPQRSTUVWXYZ'[v % 31]).join('');
+  return code.slice(0, 4) + '-' + code.slice(4);
+}
+/// The app's reader takes whole seconds only.
+const now = () => new Date().toISOString().replace(/\.\d+/, '');
+const session = () => state.sessions.find(s => s.id === state.sitting.session);
+const inkOf = id => [...samples.values()].filter(s => s.session === id);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const on = (selector, event, work) => main.querySelector(selector)?.addEventListener(event, work);
+
+/// Buttons are [label, action, style].
+function ask(text, buttons) {
+  const form = dialog.querySelector('form');
+  form.replaceChildren(Object.assign(document.createElement('p'), { textContent: text }));
+  for (const [label, action, style] of buttons) {
+    const button = Object.assign(document.createElement('button'), { textContent: label, className: `pill ${style ?? ''}` });
+    button.addEventListener('click', () => action?.());
+    form.append(button);
+  }
+  if (!dialog.open) dialog.showModal();
+}
+
+// MARK: Printed math.
+
+const pen = document.createElement('canvas').getContext('2d');
+function printed(text, size) {
+  if (!text) return { w: 0, h: 0, axis: 0, pieces: [] };
+  pen.font = `500 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  return {
+    w: pen.measureText(text).width, h: size, axis: .43 * size,
+    pieces: [{ text, size, x: 0, y: .78 * size }],
+  };
+}
+const moved = (box, dx, dy) => box.pieces.map(p => p.text !== undefined
+  ? { ...p, x: p.x + dx, y: p.y + dy }
+  : { ...p, lines: p.lines.map(line => line.map(([x, y]) => [x + dx, y + dy])) });
+function beside(a, b) {
+  const up = Math.max(a.axis, b.axis), down = Math.max(a.h - a.axis, b.h - b.axis);
+  return {
+    w: a.w + b.w, h: up + down, axis: up,
+    pieces: [...moved(a, 0, up - a.axis), ...moved(b, a.w, up - b.axis)],
+  };
+}
+function fraction(top, bottom, s) {
+  const gap = .12 * s, bar = Math.max(top.w, bottom.w) + .24 * s, w = bar + .2 * s, axis = top.h + gap;
+  return {
+    w, h: top.h + bottom.h + 2 * gap, axis,
+    pieces: [
+      ...moved(top, (w - top.w) / 2, 0), ...moved(bottom, (w - bottom.w) / 2, axis + gap),
+      { lines: [[[.1 * s, axis], [.1 * s + bar, axis]]], width: .06 * s },
+    ],
+  };
+}
+function root(body, index, s) {
+  const roof = .12 * s, hook = .52 * s, left = Math.max(0, (index?.w ?? 0) - .2 * s);
+  const lift = Math.max(0, (index?.h ?? 0) - (body.h + roof) + .52 * s);
+  const w = left + hook + body.w + .08 * s, h = body.h + roof + lift, foot = h - .12 * s;
+  return {
+    w, h, axis: body.axis + roof + lift,
+    pieces: [
+      ...moved(body, left + hook, roof + lift),
+      {
+        lines: [[
+          [left + .04 * s, foot - .32 * s], [left + .15 * s, foot - .38 * s], [left + .28 * s, foot],
+          [left + .46 * s, lift + .03 * s], [w, lift + .03 * s],
+        ]], width: .06 * s,
+      },
+      ...(index ? moved(index, 0, foot - .46 * s - index.h) : []),
+    ],
+  };
+}
+function vector(body, s) {
+  const room = .14 * s, x = body.w - .02 * s, y = .08 * s;
+  return {
+    w: body.w, h: body.h + room, axis: body.axis + room,
+    pieces: [
+      ...moved(body, 0, room),
+      {
+        lines: [[[.04 * s, y], [x, y]], [[x - .09 * s, y - .07 * s], [x, y], [x - .09 * s, y + .07 * s]]],
+        width: .05 * s,
+      },
+    ],
+  };
+}
+function bracketed(body, s) {
+  if (body.h <= 1.3 * s) return beside(beside(printed('(', s), body), printed(')', s));
+  const side = .3 * s, w = body.w + 2 * side, middle = body.h / 2;
+  // A bow of points stands in for the app's curve.
+  const curve = (tip, bow) => Array.from({ length: 17 }, (_, i) => {
+    const t = i / 16, from = .02 * s, to = body.h - .02 * s;
+    const mix = (a, b, c) => (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t ** 2 * c;
+    return [mix(tip, bow, tip), mix(from, middle, to)];
+  });
+  return {
+    w, h: body.h, axis: body.axis,
+    pieces: [
+      ...moved(body, side, 0),
+      { lines: [curve(.8 * side, -.35 * side), curve(w - .8 * side, w + .35 * side)], width: .07 * s },
+    ],
+  };
+}
+function scripted(base, up, down, stacked, s) {
+  const above = up ? (stacked ? up.h : Math.max(0, up.h - .42 * s)) : 0;
+  const below = down ? Math.max(0, down.h - (stacked ? .1 : .46) * s) : 0;
+  const side = Math.max(up?.w ?? 0, down?.w ?? 0);
+  const w = stacked ? Math.max(base.w, side) + .1 * s : base.w + side + .05 * s;
+  const h = above + base.h + below, middle = (w - .1 * s) / 2;
+  const x = box => stacked ? middle - box.w / 2 : base.w + .03 * s;
+  return {
+    w, h, axis: above + base.axis,
+    pieces: [
+      ...moved(base, stacked ? middle - base.w / 2 : 0, above),
+      ...(up ? moved(up, x(up), 0) : []), ...(down ? moved(down, x(down), h - down.h) : []),
+    ],
+  };
+}
+function layout(label, size) {
+  let i = 0;
+  function row(s, end) {
+    let out = printed('', s), run = '';
+    const add = box => { out = beside(out, box); };
+    const flush = () => { add(printed(run, s)); run = ''; };
+    const group = (scale, close = '}') => { i++; return row(scale * s, close); };
+    while (i < label.length && label[i] !== end) {
+      const next = label[i];
+      if (next === '\\') {
+        flush();
+        const command = /^[a-z]+/.exec(label.slice(i + 1))[0];
+        i += 1 + command.length;
+        if (command === 'frac') {
+          const top = group(.86);
+          add(fraction(top, group(.86), s));
+        } else if (command === 'sqrt') {
+          const index = label[i] === '[' ? group(.5, ']') : null;
+          add(root(group(1), index, s));
+        } else if (command === 'vec') {
+          add(vector(group(1), s));
+        } else {
+          add(printed(label[i + 1] + { bar: '\u0304', hat: '\u0302', dot: '\u0307' }[command], s));
+          i += 3;
+        }
+      } else if (next === '^' || next === '_') {
+        const stacked = run.endsWith('lim') || run === '∑';
+        const word = stacked ? run.slice(-3) : run.slice(-1);
+        run = run.slice(0, run.length - word.length);
+        flush();
+        let up, down;
+        while (label[i] === '^' || label[i] === '_') {
+          const mark = label[i++], script = group(stacked ? .55 : .62);
+          if (mark === '^') up = script; else down = script;
+        }
+        if (word) add(scripted(printed(word, s), up, down, stacked, s));
+        else out = scripted(out, up, down, false, s);  // After a bracket, a root or a fraction.
+      } else if (next === '(' && label.slice(i).includes(')')) {
+        flush();
+        add(bracketed(group(1, ')'), s));
+      } else if ('=+×<>≤≥≠±∈∪-'.includes(next)) {
+        i++;
+        const sign = next === '-' ? '−' : next;
+        // A minus at the start belongs to the number after it, as in |-5|.
+        const joins = (out.pieces.length || run) && !(next === '-' && /[|,]$/.test(run));
+        run += joins ? `\u2005${sign}\u2005` : sign;
+      } else {
+        i++;
+        run += next;
+      }
+    }
+    if (end) i++;
+    flush();
+    return out;
+  }
+  return row(size);
+}
+function mathPicture(label) {
+  const box = layout(label, 48), make = name => document.createElementNS('http://www.w3.org/2000/svg', name);
+  const svg = make('svg');
+  // Never larger than the app's 48 points, so short words do not fill the row.
+  const room = [Math.max(box.w, 680), Math.max(box.h, 84)];
+  svg.setAttribute('viewBox', `${(box.w - room[0]) / 2} ${(box.h - room[1]) / 2} ${room[0]} ${room[1]}`);
+  svg.setAttribute('class', 'math');
+  svg.setAttribute('aria-hidden', 'true');
+  if (box.w < 640) svg.dataset.width = box.w;
+  for (const piece of box.pieces) {
+    const node = make(piece.text !== undefined ? 'text' : 'path');
+    if (piece.text !== undefined) {
+      node.setAttribute('x', piece.x);
+      node.setAttribute('y', piece.y);
+      node.setAttribute('font-size', piece.size);
+      node.textContent = piece.text;
+    } else {
+      node.setAttribute('d', piece.lines.map(line => 'M' + line.map(p => p.map(v => v.toFixed(2)).join(' ')).join('L')).join(''));
+      node.setAttribute('stroke-width', piece.width);
+    }
+    svg.append(node);
+  }
+  return [svg, box];
+}
+
+// MARK: The pad. It records what the browser reports.
+
+const kinds = { pen: 'pen', touch: 'finger', mouse: 'mouse' };
+/// Once a pen has written, fingers and palms are ignored.
+let penSeen = false;
+
+function makePad(host, changed) {
+  const [paper, live] = host.querySelectorAll('canvas');
+  let strokes = [], kind = null, active = null, start = 0, box, waiting = false;
+
+
+  function record(event, lifted) {
+    const batch = !lifted && event.getCoalescedEvents ? event.getCoalescedEvents() : [];
+    for (const e of batch.length ? batch : [event]) {
+      const point = {
+        x: e.clientX - box.left, y: e.clientY - box.top,
+        t: Math.max(0, e.timeStamp - start) / 1000,
+      };
+      if (kind === 'pen') point.force = e.pressure;
+      strokes[strokes.length - 1].push(point);
+    }
+  }
+  function draw(c, stroke) {
+    const color = getComputedStyle(host).getPropertyValue('--ink');
+    c.strokeStyle = c.fillStyle = color;
+    c.lineCap = 'round';
+    const first = stroke[0], xs = stroke.map(p => p.x), ys = stroke.map(p => p.y);
+    const target = p => 3.2 * (p.force === undefined ? 1 : .89 + .3 * Math.sqrt(Math.min(1, p.force)));
+    let width = target(first), from = first;
+    if (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < .6) {
+      c.beginPath();
+      c.arc(first.x, first.y, width / 2, 0, 7);
+      c.fill();
+      return;
+    }
+    for (let i = 1; i < stroke.length; i++) {
+      const p = stroke[i], next = stroke[i + 1];
+      const to = next ? { x: (p.x + next.x) / 2, y: (p.y + next.y) / 2 } : p;
+      if (p.force !== 0) width += (target(p) - width) * .4;  // Lifting reports zero, which would pinch the end.
+      c.lineWidth = width;
+      c.beginPath();
+      c.moveTo(from.x, from.y);
+      c.quadraticCurveTo(p.x, p.y, to.x, to.y);
+      c.stroke();
+      from = to;
+    }
+  }
+  function fresh(canvas) {
+    const scale = devicePixelRatio || 1, w = host.clientWidth, h = host.clientHeight;
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    const c = canvas.getContext('2d');
+    c.scale(scale, scale);
+    return [c, w, h];
+  }
+  function paint() {
+    const [c, w, h] = fresh(paper);
+    c.fillStyle = getComputedStyle(host).getPropertyValue('--dots');
+    for (let y = 11; y < h; y += 44) for (let x = 11; x < w; x += 44) {
+      c.beginPath();
+      c.arc(x, y, .85, 0, 7);
+      c.fill();
+    }
+    strokes.slice(0, active === null ? undefined : -1).forEach(s => draw(c, s));
+    paintLive();
+  }
+  function paintLive() {
+    const c = live.getContext('2d');
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, live.width, live.height);
+    c.restore();
+    if (active !== null) draw(c, strokes[strokes.length - 1]);
+  }
+  function resize() {
+    fresh(live);
+    paint();
+  }
+  function clear() {
+    strokes = [];
+    kind = active = null;
+    paint();
+    changed();
+  }
+
+  host.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    if (e.pointerType === 'pen') {
+      penSeen = true;
+      // A palm can land just before the first pen stroke. What it left is not writing.
+      if (kind && kind !== 'pen') { strokes = []; active = null; paint(); }
+    } else if (penSeen || active !== null || strokes.length && kind !== kinds[e.pointerType]) return;
+    if (active !== null) return;
+    kind = kinds[e.pointerType] ?? 'mouse';
+    active = e.pointerId;
+    try { host.setPointerCapture(active); } catch {}
+    box = host.getBoundingClientRect();
+    if (!strokes.length) start = e.timeStamp;
+    strokes.push([]);
+    record(e);
+    paintLive();
+    changed();
+  });
+  host.addEventListener('pointermove', e => {
+    if (e.pointerId !== active) return;
+    record(e);
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => { waiting = false; paintLive(); });
+  });
+  host.addEventListener('pointerup', e => {
+    if (e.pointerId !== active) return;
+    record(e, true);
+    active = null;
+    paint();
+    changed();
+  });
+  // The browser took the touch away, so the stroke is not what the person meant to write.
+  host.addEventListener('pointercancel', e => {
+    if (e.pointerId !== active) return;
+    strokes.pop();
+    active = null;
+    if (!strokes.length) kind = null;
+    paint();
+    changed();
+  });
+  // Older iPads start scrolling or selecting text without this.
+  for (const name of ['touchstart', 'touchmove']) host.addEventListener(name, e => e.preventDefault(), { passive: false });
+
+  const watcher = new ResizeObserver(resize);
+  watcher.observe(host);
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  dark.addEventListener('change', paint);
+  return {
+    clear, get strokes() { return strokes; }, get kind() { return kind; },
+    get ready() { return strokes.length > 0 && active === null; },
+    get area() { return { width: host.clientWidth, height: host.clientHeight }; },
+    stop() { watcher.disconnect(); dark.removeEventListener('change', paint); },
+  };
+}
+
+// MARK: Screens
+
+let pad = null;
+/// Someone else is about to write, though the last person's samples are still here.
+let choosing = false;
+
+function render() {
+  pad?.stop();
+  pad = null;
+  const { sitting } = state;
+  if (!sitting || choosing) permission();
+  else if (sitting.done.length < sitting.queue.length) writing();
+  else end();
+  scrollTo(0, 0);
+}
+
+const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+function permission() {
+  const chosen = Object.hasOwn(rounds, preset) ? preset : 'misread';
+  const facts = [
+    ['M4 20l1-5L16 4l4 4L9 19z', 'What you share', 'Your strokes, timing, pen pressure, input type, pad size, prompts and skips, dates, consent and a random code. Please leave out names and personal details.'],
+    ['M5 3h14v18H5zM11 18h2', 'Where it goes', 'This browser saves each answer. With an invitation, finishing or choosing Keep sends the round to a private server run by the person who sent the link. Failed sends retry here. They can download a copy for training and testing.'],
+    ['M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6', 'Privacy', 'The server keeps the round and a hash of a deletion key until deleted. A random ID and key hash remain to block resends. The receiver does not log IP addresses. GitHub Pages logs your IP when you open the page. Cloudflare handles uploads and deletions, sees their contents and may log your IP for security. Use a private device. Anyone using this browser can see your work.'],
+    ['M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14', 'Changing your mind', 'Return here in this browser to delete a round from the browser and server. Clearing site data loses your deletion key. Give your code to the sender to remove downloaded copies or if you lose access. Deletion cannot undo training.'],
+  ];
+  const notes = [];
+  if (/FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|TikTok/i.test(navigator.userAgent))
+    notes.push('Open this page in Safari or Chrome first. The browser inside this app may not be able to send your samples at the end.');
+  if (!matchMedia('(any-pointer: coarse)').matches && !navigator.maxTouchPoints)
+    notes.push('This device doesn’t seem to have a touch screen. Please use a tablet or phone if you can. Writing with a mouse is much less useful.');
+  if (!db) notes.push('Storage unavailable. Enable site storage and reload before writing.');
+  if (!invited) notes.push('No invitation key. You can save a file here or open your full invitation link to send.');
+  main.innerHTML = `
+    <div class="intro">
+      <div class="top"><h1>Before you write</h1>${state.sitting ? '<button class="pill surface" id="cancel">Cancel</button>' : ''}</div>
+      <p>You’ll write one thing at a time. You’ll help train software that reads handwritten math. You can skip any of them and stop whenever you like. A tablet with a pen is best. A phone and your finger work too.</p>
+      ${notes.map(n => `<p class="note surface" role="note">${n}</p>`).join('')}
+      <div class="surface"><label class="row amount"><span>How much to write</span><select id="round">
+        ${Object.entries(rounds).map(([id, [count, what, minutes]]) =>
+          `<option value="${id}"${id === chosen ? ' selected' : ''}>${count} ${what}, ${minutes} min</option>`).join('')}
+      </select></label><p class="small soft" id="summary"></p></div>
+      <div class="facts">${facts.map(([path, title, text]) =>
+        `<div class="fact">${icon(path)}<div><b>${title}</b><p class="soft">${text}</p></div></div>`).join('')}</div>
+      <div class="surface">${DATA.statements.map((text, i) =>
+        `<label class="row"><span>${text}</span><input type="checkbox" role="switch" id="agree${i}"></label>`).join('')}</div>
+      <p class="soft small">Both are needed to take part. If you are under 18, a parent or guardian has to agree for you.</p>
+    </div>
+    <div class="go"><button class="fill" id="start" disabled>Agree and Start</button></div>`;
+  const roundSelect = main.querySelector('#round');
+  const describe = () => { main.querySelector('#summary').textContent = roundSelect.selectedOptions[0].dataset.detail; };
+  for (const option of roundSelect.options) {
+    option.dataset.detail = option.textContent;
+    option.textContent = option.value === 'basic' ? 'Basic' : option.value === 'misread' ? 'Often misread'
+      : 'Mixed · ' + rounds[option.value][0];
+  }
+  describe();
+  roundSelect.addEventListener('change', describe);
+  const boxes = [...main.querySelectorAll('input')], start = main.querySelector('#start');
+  const agreed = () => !!db && boxes.every(b => b.checked);
+  boxes.forEach(b => b.addEventListener('change', () => { start.disabled = !agreed(); }));
+  on('#cancel', 'click', () => { choosing = false; render(); });
+  start.addEventListener('click', () => attempt(async () => {
+    if (!agreed()) return;
+    const at = now(), round = main.querySelector('#round').value;
+    const person = {
+      id: uuid(), writer: newWriter(), startedAt: at, skipped: [],
+      consent: { training: true, commercial: true, statements: DATA.statements, agreedAt: at },
+    };
+    tried = null;
+    await commit({
+      attempted: false, deleting: false, sessions: [...state.sessions, person], sent: false,
+      keys: { ...state.keys, [person.id]: hex(crypto.getRandomValues(new Uint8Array(32))) },
+      sitting: { session: person.id, round, queue: pick(round), done: [] },
+    });
+    choosing = false;
+  }));
+}
+
+function writing() {
+  const { sitting } = state, position = sitting.done.length, label = sitting.queue[position];
+  const wide = isExpression(label), name = names.get(label);
+  // iPhones and iPads draw this one arrow as an emoji unless told not to.
+  const shown = label === '-' ? '−' : label === '↔' ? '↔\uFE0E' : label;
+  main.innerHTML = `
+    <div class="writing${wide ? ' wide' : ''}">
+      <div class="bar">
+        <button class="back surface" id="back" aria-label="Previous symbol"${position ? '' : ' disabled'}>
+          <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg></button>
+        <div class="count surface">${position + 1} of ${sitting.queue.length}</div>
+        <button class="pill surface" id="stop">Stop</button>
+      </div>
+      <div class="work">
+        <div class="ask" aria-live="polite">
+          ${wide ? '<div id="math"></div>' : '<div class="symbol" id="symbol"></div>'}
+          <div class="name"></div>
+          <p class="soft hint">${wide ? 'Write it in your own hand, laid out the same way.' : 'Write it your usual way. No need to copy the shape above.'}</p>
+        </div>
+        <div class="pad surface" id="pad" role="application" aria-label="Writing area"><canvas></canvas><canvas></canvas></div>
+        <div class="keys">
+          <div class="pair surface"><button class="pill" id="clear" disabled>Clear</button><button class="pill" id="skip">Skip</button></div>
+          <button class="fill" id="next" disabled>Next</button>
+        </div>
+      </div>
+    </div>`;
+  main.querySelector('.name').textContent = name[0].toUpperCase() + name.slice(1);
+  if (wide) {
+    const [svg, box] = mathPicture(label);
+    main.querySelector('#math').append(svg);
+    // On a phone the row is narrower than the app's, so zoom in until the expression fills it.
+    const fit = Math.min(1, svg.clientWidth / box.w, svg.clientHeight / box.h);
+    const w = svg.clientWidth / fit, h = svg.clientHeight / fit;
+    svg.setAttribute('viewBox', `${(box.w - w) / 2} ${(box.h - h) / 2} ${w} ${h}`);
+  } else {
+    main.querySelector('#symbol').textContent = shown;
+  }
+  const next = main.querySelector('#next'), clear = main.querySelector('#clear');
+  pad = makePad(main.querySelector('#pad'), () => {
+    next.disabled = !pad.ready;
+    clear.disabled = !pad.strokes.length;
+  });
+
+  const withSession = change => state.sessions.map(s => s.id === sitting.session ? { ...s, ...change(s) } : s);
+  clear.addEventListener('click', () => pad.clear());
+  async function takeSample(finish) {
+    if (!pad.ready) return;
+    const sample = {
+      id: uuid(), label, writer: session().writer, session: sitting.session, capturedAt: now(),
+      input: pad.kind, pad: pad.area, strokes: pad.strokes, ...(pad.kind === 'pen' && { maximumForce: 1 }),
+    };
+    const queue = finish ? sitting.queue.slice(0, position + 1) : sitting.queue;
+    await commit({ sitting: { ...sitting, queue, done: [...sitting.done, sample.id] }, sent: false }, [sample]);
+  }
+  next.addEventListener('click', () => attempt(() => takeSample(false)));
+  on('#skip', 'click', () => attempt(() => commit({
+    sessions: withSession(s => ({ skipped: [...s.skipped, label] })),
+    sitting: { ...sitting, done: [...sitting.done, null] },
+  })));
+  on('#back', 'click', () => attempt(() => {
+    const last = sitting.done[position - 1], before = { ...sitting, done: sitting.done.slice(0, -1) };
+    return last ? commit({ sitting: before }, [], [last])
+      : commit({ sitting: before, sessions: withSession(s => ({ skipped: s.skipped.slice(0, -1) })) });
+  }));
+  on('#stop', 'click', () => {
+    if (!pad.ready && !inkOf(sitting.session).length) return attempt(forget);
+    ask('Stop writing?', [
+      ['Keep What I Wrote', () => attempt(() => pad.ready ? takeSample(true) :
+        commit({ sitting: { ...sitting, queue: sitting.queue.slice(0, position) } }))],
+      ['Delete What I Wrote', () => attempt(forget), 'bad'],
+      ['Go On Writing'],
+    ]);
+  });
+}
+/// Removes the session being written, then shows whoever wrote before.
+function forget() {
+  const id = state.sitting.session, sessions = state.sessions.filter(s => s.id !== id);
+  const last = sessions[sessions.length - 1];
+  const keys = { ...state.keys };
+  delete keys[id];
+  return commit({
+    sessions, keys, sent: !!last, deleting: false, attempted: false,
+    sitting: last ? { session: last.id, round: 'basic', queue: [], done: [] } : null,
+  }, [], inkOf(id).map(s => s.id));
+}
+
+function dataset() {
+  return JSON.stringify({
+    schema: DATA.schema, revision: 1, exportedAt: now(),
+    sessions: [{ ...session(), samples: inkOf(session().id) }],
+  });
+}
+function download() {
+  const link = document.createElement('a');
+  const made = new File([dataset()], 'round-' + session().writer + '.json', { type: 'application/json' });
+  link.href = URL.createObjectURL(made);
+  link.download = made.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+const hex = bytes => Array.from(bytes, x => x.toString(16).padStart(2, '0')).join('');
+let tried = null;
+async function deliver(remove = false) {
+  const id = session().id, secret = state.keys[id];
+  // Persist intent first. A lost acknowledgement must never lose deletion access.
+  await commit({ attempted: true, deleting: remove });
+  tried = id;
+  main.querySelector('#status').textContent = remove ? 'Deleting…' : 'Sending…';
+  main.querySelectorAll('button').forEach(b => b.disabled = true);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45000);
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
+    const response = await fetch('https://submit.coffeblock.com/' + (remove ? 'delete' : 'upload'), {
+      method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
+      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json', ...(remove ? {} : {
+        Authorization: 'Bearer ' + invite, 'X-Deletion-Hash': hex(new Uint8Array(digest)),
+      }) },
+      body: remove ? JSON.stringify({ id, secret }) : dataset(),
+    });
+    if (response.status !== 204) return;
+    if (remove) await forget();
+    else await commit({ sent: true });
+  } catch {
+    // Retain the round and its key for retry.
+  } finally { clearTimeout(timer); }
+}
+function retry() {
+  if (state.sitting && !choosing && state.sitting.done.length === state.sitting.queue.length &&
+      (state.deleting || (!state.sent && invited))) attempt(() => deliver(state.deleting));
+}
+function end() {
+  const count = inkOf(session().id).length;
+  if (!count) return setTimeout(() => attempt(forget), 0);
+  const pending = state.deleting || !state.sent;
+  const canTry = state.deleting || invited;
+  const automatic = pending && canTry && tried !== session().id;
+  main.innerHTML = `
+    <div class="end">
+      <h1>${state.deleting ? 'Deletion pending' : state.sent ? 'Thank you' : 'Round saved'}</h1>
+      <p id="status" role="status">${automatic ? 'Connecting…' : state.deleting ? 'Deletion unconfirmed. Reconnect and retry.'
+        : state.sent ? 'Sent to the private server.' : invited ? 'Delivery unconfirmed. Retry or save a file to send yourself.'
+        : 'Open the original invitation to send, or save a file to share yourself.'}</p>
+      <div class="card surface"><p>${plural(count,'sample')} · Your code</p><p class="code"></p>
+        <p class="soft small">Keep this code to request removal of downloaded copies.</p></div>
+      ${pending && canTry ? '<button class="fill" id="retry">Retry</button>' : ''}
+      ${state.deleting ? '' : '<button class="pill surface" id="save">Save as a File</button>'}
+      ${state.sent && !state.deleting ? '<button class="fill" id="more">New Round</button>' : ''}
+      ${state.deleting ? '' : '<button class="pill bad" id="delete">Delete My Samples</button>'}
+    </div>`;
+  main.querySelector('.code').textContent = session().writer;
+  if (state.sent && !state.deleting && state.sessions.length > 1) {
+    const chooser = document.createElement('select');
+    chooser.setAttribute('aria-label', 'Manage a saved round');
+    for (const item of state.sessions) chooser.add(new Option('Round ' + item.writer, item.id));
+    chooser.value = session().id;
+    chooser.onchange = () => attempt(() => commit({
+      sitting: { session: chooser.value, round: 'basic', queue: [], done: [] },
+    }));
+    main.querySelector('.card').append(chooser);
+  }
+  on('#retry','click', retry);
+  on('#save','click', download);
+  on('#more','click', () => { choosing = true; render(); });
+  on('#delete','click', () => ask('Delete this round here and from the server? Downloaded copies are separate.',
+    [['Delete', () => attempt(() => state.attempted || state.sent ? deliver(true) : forget()), 'bad'], ['Cancel']]));
+  if (automatic) setTimeout(retry, 0);
+}
+addEventListener('online', retry);
+addEventListener('hashchange', () => location.reload());
+load().catch(() => { db = null; }).then(render);
+</script>
+</body>
+</html>
