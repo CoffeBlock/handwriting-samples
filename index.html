@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TFUUw7uNPQwvm9/7CkdmjiQEa3PKRBs85V9Cllleq9A='; style-src 'sha256-Jg3+fAE+29urS00v1mdmFX1moBc/PZ6qmjze4sg2aNU='; connect-src https://submit.coffeblock.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4RI0fAMuWjWNX16BfwXCmJh0VJt69L/yL/S3WLDGxk4='; style-src 'sha256-Jg3+fAE+29urS00v1mdmFX1moBc/PZ6qmjze4sg2aNU='; connect-src https://submit.coffeblock.com; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <title>Handwriting samples</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236155F5'/%3E%3Cpath d='M7 17l3-1 3 7 4-14h9' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -506,6 +506,9 @@ function fit([svg, box]) {
 // MARK: The pad. It records what the browser reports.
 
 const kinds = { pen: 'pen', touch: 'finger', mouse: 'mouse' };
+/// receiver.py refuses a whole round over these limits. Real answers stay far below them.
+const most = { strokes: 128, points: 16000, round: 200000, bytes: 11 * 1024 ** 2 };
+const pointsIn = strokes => strokes.reduce((n, stroke) => n + stroke.length, 0);
 /// Once a pen has written, fingers and palms are ignored.
 let penSeen = false;
 
@@ -517,6 +520,7 @@ function makePad(host, changed) {
   function record(event, lifted) {
     const batch = !lifted && event.getCoalescedEvents ? event.getCoalescedEvents() : [];
     for (const e of batch.length ? batch : [event]) {
+      if (pointsIn(strokes) >= most.points) return;
       const point = {
         x: e.clientX - box.left, y: e.clientY - box.top,
         t: Math.max(0, e.timeStamp - start) / 1000,
@@ -595,7 +599,7 @@ function makePad(host, changed) {
       // A palm can land just before the first pen stroke. What it left is not writing.
       if (kind && kind !== 'pen') { strokes = []; active = null; paint(); }
     } else if (penSeen || active !== null || strokes.length && kind !== kinds[e.pointerType]) return;
-    if (active !== null) return;
+    if (active !== null || strokes.length >= most.strokes || pointsIn(strokes) >= most.points) return;
     kind = kinds[e.pointerType] ?? 'mouse';
     active = e.pointerId;
     try { host.setPointerCapture(active); } catch {}
@@ -815,10 +819,21 @@ function forget() {
   }, [], inkOf(id).map(s => s.id));
 }
 
+/// The answers that fit in one round, smallest first. Pages before 2026-12-27 saved larger ones.
+function fitting(ink) {
+  let points = most.round, bytes = most.bytes;
+  const kept = new Set(ink
+    .filter(s => s.strokes.length <= most.strokes && s.strokes.every(stroke => stroke.length <= most.points))
+    .sort((a, b) => pointsIn(a.strokes) - pointsIn(b.strokes))
+    .filter(s => (points -= pointsIn(s.strokes)) >= 0 && (bytes -= JSON.stringify(s).length) >= 0));
+  return ink.filter(s => kept.has(s));
+}
 function dataset() {
+  const ink = inkOf(session().id), samples = fitting(ink);
+  const skipped = [...session().skipped, ...ink.filter(s => !samples.includes(s)).map(s => s.label)];
   return JSON.stringify({
     schema: DATA.schema, revision: 1, exportedAt: now(),
-    sessions: [{ ...session(), samples: inkOf(session().id) }],
+    sessions: [{ ...session(), skipped, samples }],
   });
 }
 function download() {
@@ -863,8 +878,8 @@ function retry() {
       (state.deleting || (!state.sent && invited))) attempt(() => deliver(state.deleting));
 }
 function end() {
-  const count = inkOf(session().id).length;
-  if (!count) return setTimeout(() => attempt(forget), 0);
+  const ink = inkOf(session().id), count = fitting(ink).length;
+  if (!ink.length) return setTimeout(() => attempt(forget), 0);
   const pending = state.deleting || !state.sent;
   const canTry = state.deleting || invited;
   const automatic = pending && canTry && tried !== session().id;
@@ -874,7 +889,7 @@ function end() {
       <p id="status" role="status">${automatic ? 'Connecting…' : state.deleting ? 'Deletion unconfirmed. Reconnect and retry.'
         : state.sent ? 'Sent to the private server.' : invited ? 'Delivery unconfirmed. Retry or save a file to send yourself.'
         : 'Open the original invitation to send, or save a file to share yourself.'}</p>
-      <div class="card surface"><p>${plural(count,'sample')} · Your code</p><p class="code"></p>
+      <div class="card surface"><p>${plural(count,'sample')}${count < ink.length ? ` (${ink.length - count} too large to send)` : ''} · Your code</p><p class="code"></p>
         <p class="soft small">Keep this code to request removal of downloaded copies.</p></div>
       ${pending && canTry ? '<button class="fill" id="retry">Retry</button>' : ''}
       ${state.deleting ? '' : '<button class="pill surface" id="save">Save as a File</button>'}
